@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Risc Bancar">
+    <meta name="theme-color" content="#667eea">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23667eea' width='100' height='100' rx='20'/><text x='50' y='70' text-anchor='middle' font-size='60' fill='white'>🎴</text></svg>">
+    <link rel="manifest" href="data:application/json,{%22name%22:%22Carduri%20Administrare%20Riscuri%22,%22short_name%22:%22Risc%20Bancar%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%23667eea%22,%22theme_color%22:%22%23667eea%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect fill='%23667eea' width='512' height='512' rx='100'/><text x='256' y='380' text-anchor='middle' font-size='300' fill='white'>🎴</text></svg>%22,%22sizes%22:%22512x512%22,%22type%22:%22image/svg+xml%22}]}">
+    <title>Carduri Administrare Riscuri</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+            padding-top: max(env(safe-area-inset-top), 20px);
+            padding-bottom: max(env(safe-area-inset-bottom), 20px);
+            touch-action: manipulation;
+            overscroll-behavior: none;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            padding: 0 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2em;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 0.95em;
+            opacity: 0.9;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid rgba(255,255,255,0.3);
+            flex: 1;
+            max-width: 120px;
+        }
+
+        .stat-label {
+            font-size: 0.8em;
+            opacity: 0.9;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-top: 3px;
+        }
+
+        .card-container {
+            perspective: 1000px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 400px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 500px;
+            height: 380px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        .card-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .card-question {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #333;
+            line-height: 1.4;
+        }
+
+        .card-answer {
+            font-size: 1.15em;
+            line-height: 1.6;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-size: 1em;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            touch-action: manipulation;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-know {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-dontknow {
+            background: #dc3545;
+            color: white;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: white;
+            transition: width 0.3s ease;
+        }
+
+        .hint {
+            color: rgba(255,255,255,0.8);
+            font-size: 0.9em;
+            margin-top: 15px;
+            text-align: center;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        .card-number {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0,0,0,0.1);
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 0.85em;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .mode-btn {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9em;
+            font-weight: bold;
+            touch-action: manipulation;
+        }
+
+        .mode-btn:active {
+            transform: scale(0.95);
+        }
+
+        .mode-btn.active {
+            background: white;
+            color: #667eea;
+            border-color: white;
+        }
+
+        .celebration {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 50px 40px;
+            border-radius: 25px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+            text-align: center;
+            z-index: 1000;
+            display: none;
+            max-width: 90%;
+        }
+
+        .celebration.show {
+            display: block;
+            animation: zoomIn 0.5s ease;
+        }
+
+        @keyframes zoomIn {
+            from {
+                transform: translate(-50%, -50%) scale(0);
+            }
+            to {
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        .celebration h2 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+
+        .celebration-emoji {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+
+        .install-prompt {
+            background: rgba(255,255,255,0.95);
+            color: #667eea;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            display: none;
+            text-align: center;
+        }
+
+        .install-prompt.show {
+            display: block;
+        }
+
+        .install-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin-top: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .card {
+                height: 350px;
+            }
+
+            .card-question {
+                font-size: 1.2em;
+            }
+
+            .card-answer {
+                font-size: 1em;
+            }
+
+            h1 {
+                font-size: 1.6em;
+            }
+
+            .stat-box {
+                padding: 10px 15px;
+            }
+
+            .stat-value {
+                font-size: 1.5em;
+            }
+        }
+
+        @media (max-width: 390px) {
+            .card {
+                height: 320px;
+            }
+            
+            .card-question {
+                font-size: 1.1em;
+            }
+
+            .card-answer {
+                font-size: 0.95em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="install-prompt" id="installPrompt">
+        <strong>📱 Instalează aplicația!</strong>
+        <p style="margin-top: 8px; font-size: 0.9em;">Apasă butonul Share în Safari, apoi "Add to Home Screen"</p>
+        <button class="install-btn" onclick="hideInstallPrompt()">Am înțeles</button>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🎴 Carduri Administrare Riscuri</h1>
+            <p class="subtitle">Click pe card pentru răspuns</p>
+        </div>
+
+        <div class="mode-selector">
+            <button class="mode-btn active" onclick="setMode('all')">📚 Toate</button>
+            <button class="mode-btn" onclick="setMode('practice')">🔄 Repetă</button>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-label">Card</div>
+                <div class="stat-value" id="cardNumber">1/54</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Știu</div>
+                <div class="stat-value" id="knownCount">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Învăț</div>
+                <div class="stat-value" id="unknownCount">0</div>
+            </div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+
+        <div class="card-container">
+            <div class="card" id="flashcard" onclick="flipCard()">
+                <div class="card-face card-front">
+                    <div class="card-number" id="cardNumberFront"></div>
+                    <div class="card-icon">❓</div>
+                    <div class="card-question" id="question"></div>
+                </div>
+                <div class="card-face card-back">
+                    <div class="card-number" id="cardNumberBack"></div>
+                    <div class="card-icon">✓</div>
+                    <div class="card-answer" id="answer"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hint">👆 Click pe card pentru răspuns</div>
+
+        <div class="controls">
+            <button class="btn btn-dontknow" onclick="markCard(false)">❌ Nu știu</button>
+            <button class="btn" onclick="nextCard()">➡️ Următorul</button>
+            <button class="btn btn-know" onclick="markCard(true)">✓ Știu</button>
+        </div>
+    </div>
+
+    <div class="celebration" id="celebration">
+        <div class="celebration-emoji">🎉</div>
+        <h2>Felicitări!</h2>
+        <p style="font-size: 1.2em; margin-bottom: 25px;">Ai terminat toate cardurile!</p>
+        <button class="btn" onclick="resetCards()" style="padding: 15px 40px; font-size: 1.1em;">🔄 Restart</button>
+    </div>
+
+    <script>
+        const flashcards = [
+            {q: "Care este rolul cadrului de administrare a riscurilor?", a: "Asigură identificarea, evaluarea, monitorizarea și controlul riscurilor pentru stabilitatea și continuitatea instituției."},
+            {q: "Care sunt riscurile care intră în categoria riscurilor pentru capital?", a: "Risc de credit, risc de piață, risc operațional, risc de lichiditate, risc de rată a dobânzi și risc reputațional."},
+            {q: "Care este rolul procesului ICAAP și ILAAP?", a: "ICAAP evaluează dacă banca are capital suficient, iar ILAAP evaluează dacă are lichiditate suficientă pentru riscurile asumate."},
+            {q: "De ce sunt importante evaluările macroeconomice în administrarea riscului de credit?", a: "Permit anticiparea deteriorării portofoliului de credite în funcție de evoluțiile economice (PIB, inflație, șomaj)."},
+            {q: "Dă exemple de evenimente de risc operațional", a: "Fraude interne, erori IT, procese juridice, atacuri cibernetice, erori umane, defecțiuni de sistem."},
+            {q: "Cum se administrează riscul TIC și de securitate?", a: "Prin politici IT, controale de acces, audituri de securitate, backup-uri și planuri de continuitate a activității."},
+            {q: "Ce alte riscuri poate genera riscul reputațional?", a: "Risc de lichiditate (retrageri masive), risc strategic, risc de piață și risc de conformitate."},
+            {q: "Care sunt factorii interni și externi în evaluarea riscului operațional?", a: "Interni: proceduri, personal, sisteme IT. Externi: legislație, dezastre naturale, evoluții de piață."},
+            {q: "De ce aceste riscuri sunt considerate semnificative?", a: "Pentru că pot afecta solvabilitatea, lichiditatea și continuitatea băncii, punând în pericol întreaga instituție."},
+            {q: "Ce sunt depozitele stabile conform Reg. 5/2013?", a: "Depozite garantate, provenite de la clienți persoane fizice, cu comportament predictibil și retrageri reduse."},
+            {q: "Care sunt măsurile pentru reducerea expunerii la riscuri?", a: "Diversificare, limite de expunere, colaterale, monitorizare permanentă și planuri de urgență."},
+            {q: "Care este rolul simulărilor de criză (stress testing)?", a: "Testează reziliența băncii în fața unor scenarii adverse extreme pentru a evalua capacitatea de supraviețuire."},
+            {q: "Care sunt categoriile de simulări de criză?", a: "Sensibilitate (un factor), scenariu (multiple factori), inversă (de la rezultat la cauze) și bazată pe evenimente istorice."},
+            {q: "Care sunt factorii de risc considerați în simulări?", a: "PIB, inflație, dobânzi, curs valutar, lichiditate, calitatea activelor, șomaj."},
+            {q: "Ce elemente conțin planurile pentru situații neprevăzute?", a: "Surse alternative de lichiditate, proceduri de urgență, linii de credit, comunicare internă și externă."},
+            {q: "Ce este rezerva de lichiditate?", a: "Active ușor de convertit în numerar (HQLA - High Quality Liquid Assets) pentru acoperirea ieșirilor neprevăzute."},
+            {q: "Ce definește politica de externalizare?", a: "Procesele externalizate, criteriile de selecție a furnizorilor, riscurile identificate și controalele contractuale."},
+            {q: "Care este relația dintre expunerea pe titluri și volatilitatea dobânzii?", a: "Când dobânzile cresc → prețurile titlurilor scad → pierderi de valoare în portofoliu (relație inversă)."},
+            {q: "De ce este importantă menținerea fondurilor proprii adecvate?", a: "Asigură absorbția pierderilor, conformitatea cu cerințele de capital și menținerea solvabilității băncii."},
+            {q: "Ce sunt amortizoarele de capital?", a: "Rezerve suplimentare (de conservare, contraciclică, sistemic) pentru protecție în perioade adverse și crize."},
+            {q: "Ce înseamnă un model de afaceri viabil?", a: "Asigură profitabilitate pe termen lung, aliniată riscurilor și strategiei băncii, cu sustenabilitate garantată."},
+            {q: "Ce elemente se evaluează la viabilitatea modelului de afaceri?", a: "Profitabilitate, lichiditate, capital, risc, sustenabilitate și adaptabilitate la schimbări."},
+            {q: "Care sunt factorii succesului modelului de afaceri?", a: "Management competent, strategie clară, resurse suficiente, inovare și control eficient al riscurilor."},
+            {q: "Care sunt factorii sustenabilității strategiei?", a: "Aliniere la piață, adaptabilitate, guvernanță bună, performanță financiară solidă și management competent."},
+            {q: "Ce include cadrul de administrare a activității?", a: "Structuri organizatorice, procese decizionale și politici pentru guvernanță, control și monitorizare."},
+            {q: "Cât de des se revizuiește cadrul de administrare?", a: "Cel puțin anual sau ori de câte ori apar schimbări semnificative în activitate, reglementări sau riscuri."},
+            {q: "Cum trebuie să fie politica de remunerare?", a: "Echitabilă, neutră de gen, aliniată performanței și fără stimulente de risc excesiv care pot periclita banca."},
+            {q: "Ce asigură planurile pentru situații neprevăzute și continuitate?", a: "Funcționarea critică a băncii în caz de criză sau incident major (BCM - Business Continuity Management)."},
+            {q: "Ce condiții sunt necesare pentru independența funcțiilor de control?", a: "Separare ierarhică, lipsa conflictului de interese, raportare directă la conducere și resurse adecvate."},
+            {q: "Care este rolul funcțiilor de control?", a: "Conformitate → respectarea reglementărilor; Risc → identificare și gestionare riscuri; Audit → evaluare independentă."},
+            {q: "Ce analizează funcțiile de control la aprobarea noilor produse?", a: "Riscurile asociate, impactul operațional și IT, conformitatea regulamentară înainte de lansare."},
+            {q: "Cum se evaluează bonitatea debitorilor?", a: "Prin analiză financiară, istoric de plăți, garanții disponibile și scor de risc (scoring)."},
+            {q: "Care sunt condițiile pentru un credit imobiliar?", a: "Destinație: achiziție/construcție locuință; garanție imobiliară (ipotecă); termen lung de rambursare."},
+            {q: "Care este relația dintre expunerea pe credite și volatilitatea ipotecilor?", a: "Scăderea valorii ipotecii → crește LTV (loan-to-value) → risc mai mare de neplată și pierdere la executare."},
+            {q: "Care este durata facilităților de tip revolving (carduri)?", a: "De regulă nelimitată, cu reînnoire automată pe baza comportamentului și performanței de plată a clientului."},
+            {q: "Cui pot fi furnizate informații bancare (secret bancar)?", a: "Către autorități legale, BNR, instanțe judecătorești, cu acordul clientului; nu se consideră încălcare."},
+            {q: "Care este obiectivul principal al BNR?", a: "Stabilitatea prețurilor (inflație țintă), stabilitatea financiară, reglementare și supraveghere bancară."},
+            {q: "Care sunt atributiile BNR pentru viabilitatea sistemului?", a: "Supraveghere prudențială, reglementare, intervenție timpurie, sprijin de lichiditate (LOLR - Lender of Last Resort)."},
+            {q: "Ce reprezintă activitatea bancară?", a: "Atragerea de depozite rambursabile de la public și acordarea de credite în nume propriu și pe cont propriu."},
+            {q: "Ce sancțiuni pot fi aplicabile băncilor?", a: "Avertismente, amenzi, restricții de activitate, suspendarea operațiunilor și retragerea autorizației."},
+            {q: "Care este rolul supravegherii prudențiale?", a: "Monitorizează riscurile și solvabilitatea băncilor pentru protejarea sistemului financiar și a depozitarilor."},
+            {q: "Care este rolul raportărilor prudențiale?", a: "Asigură transparența și permit BNR să evalueze expunerile, riscurile și capitalul băncilor în timp real."},
+            {q: "Cum trebuie să fie cadrul de raportare?", a: "Trebuie să fie clar, complet, documentat și aprobat de conducere, cu proceduri și responsabilități definite."},
+            {q: "Ce condiții trebuie să îndeplinească membrii conducerii și funcțiile-cheie?", a: "Integritate, competență, experiență, reputație bună și lipsa conflictelor de interese."},
+            {q: "Care este importanța persoanelor cu funcții-cheie?", a: "Contribuie la buna guvernanță, controlul riscurilor și implementarea eficientă a strategiei băncii."},
+            {q: "Care este rolul organului de conducere - funcția de supraveghere?", a: "Monitorizează, aprobă și evaluează strategia, riscurile și performanța managementului executiv."},
+            {q: "Care este rolul organului de conducere - funcția de conducere?", a: "Implementează strategia, gestionează operațiunile zilnice și riscurile curente ale băncii."},
+            {q: "Care sunt diferențele între funcția de supraveghere și conducere?", a: "Supravegherea = control strategic, monitorizare; Conducerea = execuție operațională, implementare zilnică."},
+            {q: "În ce situații poate fi sancționată conducerea?", a: "Încălcări ale legii, nerespectarea cerințelor prudențiale, a deciziilor BNR sau neglijență gravă."},
+            {q: "Care sunt responsabilitățile organului de conducere?", a: "Aprobă strategii, monitorizează riscuri, asigură conformitate, integritate și stabilitatea instituției."},
+            {q: "Care sunt comitetele consultative?", a: "Audit, risc, remunerare, nominalizare - sprijină deciziile consiliului prin analiză specializată."},
+            {q: "În ce condiții pot fi reunite comitetele risc și audit?", a: "Posibil doar dacă banca nu este semnificativă și se asigură independența funcțiilor și lipsa conflictelor."},
+            {q: "Ce modificări sunt supuse aprobării/notificării (Reg.12)?", a: "Fuziuni, achiziții, schimbări de conducere, modificări de capital sau obiect de activitate."},
+            {q: "Care sunt criteriile pentru evaluarea achizitorului potențial (Ordonanța 99)?", a: "Reputație, soliditate financiară, experiență, lipsa conflictelor de interese și transparența provenienței fondurilor."}
+        ];
+
+        let currentIndex = 0;
+        let knownCards = 0;
+        let unknownCards = 0;
+        let remainingCards = [];
+        let currentMode = 'all';
+        let unknownCardsList = [];
+
+        // Show install prompt for iOS
+        if (window.navigator.standalone === false) {
+            setTimeout(() => {
+                document.getElementById('installPrompt').classList.add('show');
+            }, 2000);
+        }
+
+        function hideInstallPrompt() {
+            document.getElementById('installPrompt').classList.remove('show');
+        }
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function initCards() {
+            remainingCards = shuffleArray([...flashcards]);
+            currentIndex = 0;
+            loadCard();
+        }
+
+        function loadCard() {
+            if (remainingCards.length === 0) {
+                showCelebration();
+                return;
+            }
+
+            const card = remainingCards[currentIndex];
+            document.getElementById('question').textContent = card.q;
+            document.getElementById('answer').textContent = card.a;
+            document.getElementById('cardNumber').textContent = `${currentIndex + 1}/${remainingCards.length}`;
+            document.getElementById('cardNumberFront').textContent = `${currentIndex + 1}/${remainingCards.length}`;
+            document.getElementById('cardNumberBack').textContent = `${currentIndex + 1}/${remainingCards.length}`;
+            
+            updateProgress();
+            
+            const flashcard = document.getElementById('flashcard');
+            if (flashcard.classList.contains('flipped')) {
+                flashcard.classList.remove('flipped');
+            }
+        }
+
+        function flipCard() {
+            document.getElementById('flashcard').classList.toggle('flipped');
+        }
+
+        function nextCard() {
+            currentIndex++;
+            if (currentIndex >= remainingCards.length) {
+                if (currentMode === 'all' && unknownCardsList.length > 0) {
+                    currentMode = 'practice';
+                    remainingCards = shuffleArray([...unknownCardsList]);
+                    unknownCardsList = [];
+                    currentIndex = 0;
+                    alert('Hai să repetăm cardurile pe care nu le știai! 📚');
+                    loadCard();
+                } else {
+                    showCelebration();
+                }
+            } else {
+                loadCard();
+            }
+        }
+
+        function markCard(known) {
+            if (known) {
+                knownCards++;
+            } else {
+                unknownCards++;
+                if (!unknownCardsList.includes(remainingCards[currentIndex])) {
+                    unknownCardsList.push(remainingCards[currentIndex]);
+                }
+            }
+            
+            document.getElementById('knownCount').textContent = knownCards;
+            document.getElementById('unknownCount').textContent = unknownCards;
+            
+            nextCard();
+        }
+
+        function updateProgress() {
+            const progress = ((currentIndex) / remainingCards.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function showCelebration() {
+            document.getElementById('celebration').classList.add('show');
+        }
+
+        function resetCards() {
+            knownCards = 0;
+            unknownCards = 0;
+            unknownCardsList = [];
+            currentMode = 'all';
+            document.getElementById('knownCount').textContent = '0';
+            document.getElementById('unknownCount').textContent = '0';
+            document.getElementById('celebration').classList.remove('show');
+            
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.mode-btn')[0].classList.add('active');
+            
+            initCards();
+        }
+
+        function setMode(mode) {
+            if (mode === 'practice' && unknownCardsList.length === 0) {
+                alert('Nu ai carduri marcate ca "Nu știu" încă! 📚');
+                return;
+            }
+
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (mode === 'all') {
+                remainingCards = shuffleArray([...flashcards]);
+            } else {
+                remainingCards = shuffleArray([...unknownCardsList]);
+            }
+            
+            currentIndex = 0;
+            loadCard();
+        }
+
+        // Register service worker for offline functionality
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                const swCode = `
+                    self.addEventListener('install', (e) => {
+                        e.waitUntil(
+                            caches.open('banking-quiz-v1').then((cache) => {
+                                return cache.addAll(['/']);
+                            })
+                        );
+                    });
+                    
+                    self.addEventListener('fetch', (e) => {
+                        e.respondWith(
+                            caches.match(e.request).then((response) => {
+                                return response || fetch(e.request);
+                            })
+                        );
+                    });
+                `;
+                
+                const blob = new Blob([swCode], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(blob);
+                
+                navigator.serviceWorker.register(swUrl).catch(() => {
+                    // Service worker registration failed, app will still work
+                });
+            });
+        }
+
+        initCards();
+    </script>
+</body>
+</html>
